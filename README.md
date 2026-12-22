@@ -145,7 +145,7 @@ Fade curves are approximate, because each program draws them its own way.
 |---|---|---|---|---|
 | **Pro Tools** | Copy as mono WAV | Samples | Split | On clips |
 | **Media Composer** | Embed | Video frames | Split | On clips |
-| **DaVinci Resolve / Fairlight** | Link or Copy as mono WAV | Samples | Multichannel clips | On tracks |
+| **DaVinci Resolve / Fairlight** | Link or Copy as mono WAV | Video frames | Multichannel clips | On tracks |
 | **Premiere / Audition** | Link | Samples | Multichannel clips | On tracks |
 
 These are starting points taken from format documentation. They have not been checked in each of these programs yet.
@@ -171,7 +171,8 @@ AAF has no standard way to describe these:
 | Exporting from REAPER and comparing with the original AAF | Tested |
 | Automatic export and import on every build | Running |
 | Installing from ReaPack on Windows | Tested |
-| Opening exported AAFs in Pro Tools, Resolve and Media Composer | Not tested yet |
+| Opening exported AAFs in DaVinci Resolve | Tested on one short film with *Link* and *Video frames*: clips, durations and video tracks are correct. Other settings not tested yet |
+| Opening exported AAFs in Pro Tools and Media Composer | Not tested yet |
 | macOS | Not available yet |
 
 The full checklist is in [TESTING.md](TESTING.md) (in Italian). If you try ReaAAF with one of these programs, tell me how it went in the [Issues](https://github.com/Gimmick-Studio/ReaAAF/issues).

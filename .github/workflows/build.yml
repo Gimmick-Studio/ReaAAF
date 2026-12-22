@@ -80,11 +80,18 @@ jobs:
             dist-reapack/reaaaf.exe
           prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
           body: |
-            First **beta** of ReaAAF, AAF import and export for REAPER.
+            **Beta** of ReaAAF, AAF import and export for REAPER.
 
             Install it with ReaPack (see the README), or download `ReaAAF-windows-x64.zip`. You don't need Python.
 
-            Not tested yet: opening exported AAFs in Pro Tools, DaVinci Resolve and Media Composer.
+            What's new in 0.1.1:
+            - DaVinci Resolve reads the correct length of the audio clips in exported AAFs
+            - All the video tracks reach Resolve (before, only the first one did)
+            - Importing an AAF sets the project frame rate
+            - Export no longer stops on MXF video files it cannot read
+            - The import and export items come back in the menu after ReaTools rebuilds it
+
+            Not tested yet: opening exported AAFs in Pro Tools and Media Composer.
             Work on copies of your projects and report problems in the Issues.
 
   macos:
