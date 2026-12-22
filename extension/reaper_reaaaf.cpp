@@ -859,6 +859,67 @@ static const char *EnumFileExtensions(int i, char **descptr)
   return NULL;
 }
 
+// ---- project frame rate = frame rate of the AAF
+// base = whole fps, flag = 0 non-drop, 1 drop-frame (29.97), 2 NTSC rate non-drop (23.976, 29.97)
+struct FrameRate { int base = 0, flag = 0; };
+static FrameRate g_pendingRate;  // set when an AAF is opened as a project, applied by the next timer tick
+static void *(*p_projVarAddr)(ReaProject *, int) = NULL;
+static int (*p_projVarOffs)(const char *, int *) = NULL;
+static void (*p_updateTimeline)() = NULL;
+static void (*p_markDirty)(ReaProject *) = NULL;
+
+static FrameRate rateOf(const std::string &rpp)
+{
+  FrameRate r;
+  size_t p = rpp.find("TIMEMODE ");
+  int a, b, c;
+  if (p == std::string::npos || sscanf(rpp.c_str() + p, "TIMEMODE %d %d %d %d %d", &a, &b, &c, &r.base, &r.flag) != 5) r.base = 0;
+  return r;
+}
+
+static bool rateMatches(ReaProject *proj, const FrameRate &r)
+{
+  bool df = false;
+  double want = r.flag ? r.base * 1000.0 / 1001.0 : r.base;
+  return fabs(TimeMap_curFrameRate(proj, &df) - want) < 0.004 && df == (r.flag == 1);
+}
+
+static void applyFrameRate(ReaProject *proj, const FrameRate &r)
+{
+  if (r.base <= 0 || !proj || rateMatches(proj, r)) return;
+  bool df = false;
+  double before = TimeMap_curFrameRate(proj, &df);
+  double want = r.flag ? r.base * 1000.0 / 1001.0 : r.base;
+  if (p_projVarAddr && p_projVarOffs)
+  {
+    int sb = 0, sf = 0;
+    int ob = p_projVarOffs("projfrbase", &sb), of = p_projVarOffs("projfrdrop", &sf);
+    int *vb = ob && sb == (int)sizeof(int) ? (int *)p_projVarAddr(proj, ob) : NULL;
+    int *vf = of && sf == (int)sizeof(int) ? (int *)p_projVarAddr(proj, of) : NULL;
+    if (vb && vf)
+    {
+      int ovb = *vb, ovf = *vf;
+      *vb = r.base;
+      *vf = r.flag;
+      if (rateMatches(proj, r))
+      {
+        if (p_updateTimeline) p_updateTimeline();
+        if (p_markDirty) p_markDirty(proj);
+        char m[200];
+        snprintf(m, sizeof(m), "ReaAAF: project frame rate changed from %.3f to %.3f fps, as in the AAF.\n", before, want);
+        ShowConsoleMsg(m);
+        return;
+      }
+      *vb = ovb;  // REAPER did not take it: leave the project as it was
+      *vf = ovf;
+    }
+  }
+  char m[300];
+  snprintf(m, sizeof(m), "The AAF is at %.3f fps but this project is at %.3f fps, and ReaAAF could not change it.\n\n"
+           "Set the frame rate in Project Settings > Video.", want, before);
+  ShowMessageBox(m, "ReaAAF", 0);
+}
+
 static int LoadProject(const char *fn, ProjectStateContext *ctx)
 {
   std::string rpp = convertAAF(fn, {});
@@ -866,6 +927,7 @@ static int LoadProject(const char *fn, ProjectStateContext *ctx)
   std::vector<std::string> lines;
   forEachLine(rpp, lines);
   for (auto &l : lines) ctx->AddLine("%s", l.c_str());
+  g_pendingRate = rateOf(rpp);
   return 0;
 }
 
@@ -975,21 +1037,7 @@ static void doImportDialog()
   std::string rpp = convertAAF(fn, extra);
   if (rpp.empty()) return;
   mergeIntoProject(proj, rpp);
-  // the frame rate of the project is not changed when adding tracks: warn if it differs
-  size_t p = rpp.find("SMPTESYNC 0 ");
-  if (p != std::string::npos)
-  {
-    double aafFps = atof(rpp.c_str() + p + 12);
-    bool df = false;
-    double fps = TimeMap_curFrameRate(proj, &df);
-    if (aafFps > 0 && fabs(aafFps - fps) > 0.01)
-    {
-      char m[256];
-      snprintf(m, sizeof(m), "ReaAAF: the AAF is at %.3f fps, this project at %.3f fps. Set the frame rate in "
-               "Project Settings > Video if you need timecode in frames to match.\n", aafFps, fps);
-      ShowConsoleMsg(m);
-    }
-  }
+  applyFrameRate(proj, rateOf(rpp));
 }
 
 // ================================================================== export
@@ -1360,6 +1408,12 @@ static void doExport()
 
 static void onTimer()
 {
+  if (g_pendingRate.base)
+  {
+    FrameRate r = g_pendingRate;
+    g_pendingRate = FrameRate();
+    applyFrameRate(EnumProjects(-1, NULL, 0), r);
+  }
   if (!g_job) return;
   if (g_job->state == 1 && !g_job->tasks.empty())
   {
@@ -1394,6 +1448,9 @@ static void onTimer()
     for (size_t p = 0; (p = log.find("SKIP", p)) != std::string::npos; p += 4) skipped++;
     std::string m = "AAF written:\n" + job->out;
     if (job->rendered) m += "\n\n" + std::to_string(job->rendered) + " item(s) were rendered to WAV by REAPER.";
+    if (log.find("WARN frame rate") != std::string::npos)
+      m += "\n\nThe video files and the project have different frame rates, so timecode will not match the picture. "
+           "Check Project Settings > Video, then export again.";
     if (skipped) m += "\n\n" + std::to_string(skipped) + " item(s) were skipped. Details in the ReaScript console.";
     ShowMessageBox(m.c_str(), "ReaAAF", 0);
   }
@@ -1469,6 +1526,10 @@ extern "C" REAPER_PLUGIN_DLL_EXPORT int REAPER_PLUGIN_ENTRYPOINT(REAPER_PLUGIN_H
   if (rec->caller_version != REAPER_PLUGIN_VERSION || !rec->GetFunc) return 0;
   if (REAPERAPI_LoadAPI(rec->GetFunc) != 0) return 0;  // REAPER too old
 
+  p_projVarAddr = (void *(*)(ReaProject *, int))rec->GetFunc("projectconfig_var_addr");
+  p_projVarOffs = (int (*)(const char *, int *))rec->GetFunc("projectconfig_var_getoffs");
+  p_updateTimeline = (void (*)())rec->GetFunc("UpdateTimeline");
+  p_markDirty = (void (*)(ReaProject *))rec->GetFunc("MarkProjectDirty");
   g_cmdExport = rec->Register("command_id", (void *)"REAAAF_EXPORT");
   g_cmdImport = rec->Register("command_id", (void *)"REAAAF_IMPORT");
   if (!g_cmdExport || !g_cmdImport) return 0;

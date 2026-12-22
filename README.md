@@ -80,7 +80,8 @@ After opening an AAF as a new project, save it as `.rpp` with *File › Save pro
 | Disabled clips | Muted items |
 | Stereo and multichannel clips | Stereo or multichannel items; channels stored in separate mono files are joined into one WAV |
 | Markers | Markers with their color; markers with a duration become regions |
-| Timecode and frame rate | Project start and frame rate |
+| Timecode | Project start (new project) |
+| Frame rate | Project frame rate, also when you import into the open project |
 | Video tracks | Video tracks at the top, linked to the original files |
 | Media Composer rendered effects | The processed audio, if it is in the AAF |
 
@@ -160,6 +161,7 @@ AAF has no standard way to describe these:
 | Pan of tracks with more than 2 channels | Not exported |
 | Track colors | Not exported |
 | MIDI | Not exported |
+| Video dissolves | Exported as cuts |
 
 ## Test status
 

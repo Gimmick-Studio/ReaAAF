@@ -853,6 +853,7 @@ class Exporter(object):
             nvideo = 0
             if self.opts.video:
                 vmobs = {}
+                rates = set()
                 fr = self.fps_rational
                 vnum = 0
                 for t in info["tracks"]:
@@ -867,6 +868,9 @@ class Exporter(object):
                     for vpos, vlen, voff, vpath in sorted(t.videos):
                         if vpath not in vmobs:
                             vmobs[vpath] = vid.link_video(f, vpath, fr, voff + vlen, self.log)
+                            if os.path.isfile(vpath) and not vpath.lower().endswith(vid.IMAGE_EXT):
+                                m0, s0 = vmobs[vpath]
+                                rates.update(Fraction(x.edit_rate) for x in m0.slots if x.slot_id == s0)
                         mmob, sid = vmobs[vpath]
                         st = int(vpos * float(fr) + 0.5)
                         ln = max(1, int(vlen * float(fr) + 0.5))
@@ -891,6 +895,10 @@ class Exporter(object):
                     vseq.length = cur
                     vslot.segment = vseq
                     nvideo += 1
+                # a 50p camera clip in a 25 fps project is normal, 25 fps video in a 30 fps project is a mistake
+                if rates and not any(abs(float(r) / float(fr) - k) < 0.0005 for r in rates for k in (1, 2, 4)):
+                    self.log("WARN frame rate: the project is at %.3f fps, the video files at %s fps"
+                             % (float(fr), ", ".join("%.3f" % float(r) for r in sorted(rates))))
                 if nvideo:
                     self.log("video: %d linked video track(s), %d file(s)" % (nvideo, len(vmobs)))
 

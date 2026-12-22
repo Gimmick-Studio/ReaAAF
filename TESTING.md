@@ -53,4 +53,8 @@ Alcuni comportamenti di REAPER non si possono verificare senza REAPER. Per ognun
 34. *Import AAF… › Ignore the video tracks*: arrivano solo le tracce audio.
 35. *Import a video file*: il video scelto va in cima e parte all'inizio della timeline dell'AAF; con *Ignore the audio* l'audio del video non si sente ma l'immagine sì.
 
+## Frame rate
+36. Progetto aperto a 30 fps, import di un AAF a 25 con *Current project*: il progetto passa a 25 fps e la console lo dice.
+37. Lo stesso con *New project* e con *File › Apri progetto*.
+
 Per ogni problema conserva l'AAF e il testo della console: sono i file che servono per correggere.

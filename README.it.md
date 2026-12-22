@@ -80,7 +80,8 @@ Dopo aver aperto un AAF come nuovo progetto, salvalo con *File › Salva progett
 | Clip disabilitate | Item mutati |
 | Clip stereo e multicanale | Item stereo o multicanale; i canali in file mono separati vengono uniti in un solo WAV |
 | Marker | Marker con il loro colore; quelli con una durata diventano regioni |
-| Timecode e frame rate | Inizio e frame rate del progetto |
+| Timecode | Inizio del progetto (progetto nuovo) |
+| Frame rate | Frame rate del progetto, anche se importi in quello aperto |
 | Tracce video | Tracce video in cima, collegate ai file originali |
 | Effetti renderizzati di Media Composer | L'audio già elaborato, se è presente nell'AAF |
 
@@ -160,6 +161,7 @@ L'AAF non ha un modo standard per descrivere questi elementi:
 | Pan di tracce con più di 2 canali | Non esportato |
 | Colori delle tracce | Non esportati |
 | MIDI | Non esportato |
+| Dissolvenze video | Esportate come stacchi |
 
 ## Stato dei test
 
