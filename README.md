@@ -2,6 +2,8 @@
 
 **Import ed export AAF per REAPER, gratis e open source.**
 
+[![Offrimi un caffè su Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U3P12CW9Q2)
+
 ReaAAF apre in REAPER gli AAF che arrivano dal montaggio (Premiere, DaVinci Resolve, Media Composer, Pro Tools) ed esporta i progetti REAPER in AAF.
 
 > **Versione beta, per Windows a 64 bit.** Lavora su copie dei tuoi progetti e segnala i problemi nelle [Issues](https://github.com/Gimmick-Studio/ReaAAF/issues).
@@ -198,6 +200,10 @@ pyinstaller --onedir --name reaaaf --paths tool --collect-submodules aaf2 tool/r
 
 Il workflow `build.yml` lo fa da solo a ogni push. Il workflow `screenshots.yml`, da avviare a mano, rifà le immagini di questa pagina.
 </details>
+
+## Sostieni il progetto
+
+ReaAAF è gratuito. Se ti fa risparmiare tempo, puoi [offrirmi un caffè su Ko-fi](https://ko-fi.com/U3P12CW9Q2).
 
 ## Licenza
 
