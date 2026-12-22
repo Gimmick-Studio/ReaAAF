@@ -1,0 +1,80 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: justinfrankel/reaper-sdk, path: deps/reaper-sdk }
+      - uses: actions/checkout@v4
+        with: { repository: justinfrankel/WDL, path: deps/WDL }
+
+      - name: Build REAPER extension (x64)
+        run: |
+          cmake -S extension -B build -A x64 -DREAPER_SDK="${{ github.workspace }}/deps/reaper-sdk/sdk" -DWDL_ROOT="${{ github.workspace }}/deps/WDL"
+          cmake --build build --config Release
+
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+
+      - name: Build converter (no Python needed by the user)
+        run: |
+          pip install -r tool/requirements.txt pyinstaller
+          pyinstaller --noconfirm --onedir --name reaaaf --paths tool --collect-submodules aaf2 --exclude-module tkinter tool/reaaaf_main.py
+
+      - name: Self test
+        shell: bash
+        run: |
+          python tests/make_test_media.py tests
+          dist/reaaaf/reaaaf.exe export tests/test.rpp out_embed.aaf --media embed
+          dist/reaaaf/reaaaf.exe export tests/test.rpp out_link.aaf --media link
+          dist/reaaaf/reaaaf.exe import out_embed.aaf roundtrip.rpp
+          grep -c "<ITEM" roundtrip.rpp
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force pkg/UserPlugins | Out-Null
+          Copy-Item build/Release/reaper_reaaaf-x64.dll pkg/UserPlugins/
+          Copy-Item -Recurse dist/reaaaf pkg/UserPlugins/reaaaf
+          Copy-Item README.md, LICENSE pkg/
+          Compress-Archive -Path pkg/* -DestinationPath ReaAAF-windows-x64.zip
+
+      - uses: actions/upload-artifact@v4
+        with: { name: ReaAAF-windows-x64, path: ReaAAF-windows-x64.zip }
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with: { files: ReaAAF-windows-x64.zip }
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: justinfrankel/reaper-sdk, path: deps/reaper-sdk }
+      - uses: actions/checkout@v4
+        with: { repository: justinfrankel/WDL, path: deps/WDL }
+      - name: Build extension
+        run: |
+          cmake -S extension -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DREAPER_SDK="$PWD/deps/reaper-sdk/sdk" -DWDL_ROOT="$PWD/deps/WDL"
+          cmake --build build
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Build converter
+        run: |
+          pip install -r tool/requirements.txt pyinstaller
+          pyinstaller --noconfirm --onedir --name reaaaf --paths tool --collect-submodules aaf2 --exclude-module tkinter tool/reaaaf_main.py
+          mkdir -p pkg/UserPlugins && cp build/reaper_reaaaf.dylib pkg/UserPlugins/ && cp -R dist/reaaaf pkg/UserPlugins/reaaaf && cp README.md LICENSE pkg/
+          cd pkg && zip -qr ../ReaAAF-macos.zip .
+      - uses: actions/upload-artifact@v4
+        with: { name: ReaAAF-macos, path: ReaAAF-macos.zip }
