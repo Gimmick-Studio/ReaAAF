@@ -6,10 +6,19 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Allega lo zip alla release con questo tag (facoltativo)'
+        required: false
+
+permissions:
+  contents: read
 
 jobs:
   windows:
     runs-on: windows-latest
+    permissions:
+      contents: write   # serve per allegare lo zip alla release
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -52,11 +61,12 @@ jobs:
         with: { name: ReaAAF-windows-x64, path: ReaAAF-windows-x64.zip }
 
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.tag
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
           files: ReaAAF-windows-x64.zip
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
           body: |
             Prima versione **beta** di ReaAAF, import ed export AAF per REAPER.
 
