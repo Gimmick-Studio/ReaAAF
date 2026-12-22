@@ -151,6 +151,7 @@ class Importer(object):
         self.log = log
         self.dir = os.path.dirname(self.path)
         self.media_dir = media_dir or os.path.splitext(self.path)[0] + " Media"
+        self.mxf_channels = {}
         self.extracted = {}
         self._index = None
         self.srate = None
@@ -294,6 +295,25 @@ class Importer(object):
             f.seek(summary_len + 4)
             f.write(struct.pack("<I", min(size - summary_len - 8, 0xFFFFFFFF)))
 
+    @staticmethod
+    def mxf_sound_format(path, ch, bits):
+        """Channel count and bit depth from the sound descriptor in the MXF header."""
+        with open(path, "rb") as f:
+            head = f.read(1 << 20)
+        def tag(code, valid):
+            i = head.find(code)
+            while i >= 0:
+                v = int.from_bytes(head[i + 4:i + 8], "big")
+                if v in valid:
+                    return v
+                i = head.find(code, i + 1)
+            return None
+        c = tag(b"\x3d\x07\x00\x04", range(1, 65))
+        b = tag(b"\x3d\x01\x00\x04", (16, 24, 32))
+        if c and b:
+            return c, b
+        return ch, bits
+
     def convert_mxf(self, mxf_path, desc):
         """Experimental: dump PCM from an OP-Atom audio MXF into a WAV."""
         key = "mxf:" + mxf_path
@@ -306,6 +326,10 @@ class Importer(object):
             ch = int(desc["Channels"].value) if "Channels" in desc.keys() else 1
         except Exception:
             bits, rate, ch = 24, self.srate or 48000, 1
+        # the MXF header is more reliable: for the halves of a stereo file Resolve writes
+        # Channels = 2 in the AAF, but each OP-Atom file holds one channel
+        ch, bits = self.mxf_sound_format(mxf_path, ch, bits)
+        self.mxf_channels[mxf_path] = ch
         dst = os.path.join(self.media_dir, os.path.splitext(os.path.basename(mxf_path))[0] + ".wav")
         sb = (bits + 7) // 8
         with open(mxf_path, "rb") as f, open(dst, "wb") as out:
@@ -397,7 +421,7 @@ class Importer(object):
                     conv = self.convert_mxf(found, desc)
                     if conv:
                         self.log("converted MXF media -> %s" % conv)
-                        return conv, nch
+                        return conv, self.mxf_channels.get(found, nch)
                     self.log("WARN MXF media not convertible: %s" % found)
                     return found, nch
                 return found, nch
