@@ -148,30 +148,43 @@ def _picture_slot_id(mob):
     return None
 
 
+def _ffprobe_info(path):
+    """(width, height, fps Fraction, frames) read with ffprobe, if it is installed; else None."""
+    try:
+        meta = ffprobe(path) or {}
+        for st in meta.get("streams", []):
+            if st.get("codec_type") != "video":
+                continue
+            rate = Fraction(st.get("r_frame_rate") or "0/1")
+            if rate <= 0:
+                return None
+            secs = float(st.get("duration") or meta.get("format", {}).get("duration") or 0)
+            frames = int(st.get("nb_frames") or 0) or int(round(secs * float(rate)))
+            return (int(st["width"]), int(st["height"]), rate, frames) if frames > 0 else None
+    except Exception:
+        pass
+    return None
+
+
 def link_video(f, path, fps_rational, fallback_seconds, log):
     """MasterMob (and slot id of its picture slot) linked to the video file at path."""
     name = os.path.splitext(os.path.basename(path.replace("\\", "/")))[0]
     ext = path.lower()
     online = os.path.isfile(path)
-    try:
-        if online and ext.endswith(".mxf"):
+    if online and ext.endswith(".mxf"):
+        # detailed link (keeps the ids of the MXF, so Avid can relink it)
+        before = set(m.mob_id for m in f.content.mobs)
+        try:
             m = aaf2.mxf.MXFFile(path)
             m.ama = True
             mmob = m.link(f)
-            if mmob is not None:
-                sid = _picture_slot_id(mmob)
-                if sid is not None:
-                    return mmob, sid
-        meta = ffprobe(path) if online and not ext.endswith(IMAGE_EXT) else None
-        if meta and ext.endswith((".mov", ".mp4", ".m4v")):
-            res = aaf2.ama.create_media_link(f, path, meta)
-            if res:
-                mmob = res[0]
-                sid = _picture_slot_id(mmob)
-                if sid is not None:
-                    return mmob, sid
-    except Exception as ex:
-        log("WARN video '%s': detailed link failed (%s), writing a basic link" % (name, ex))
+            sid = _picture_slot_id(mmob) if mmob is not None else None
+            if sid is not None and all(x.segment.length > 0 for x in mmob.slots if x.slot_id == sid):
+                return mmob, sid
+        except Exception:
+            pass  # not every kind of MXF is supported: a basic link works too
+        for mid in [m.mob_id for m in f.content.mobs if m.mob_id not in before]:
+            f.content.mobs.pop(mid)  # leftovers of a failed link would make the AAF invalid
 
     info = None
     if ext.endswith(IMAGE_EXT):
@@ -187,6 +200,8 @@ def link_video(f, path, fps_rational, fallback_seconds, log):
             info = probe_mp4(path)
         except Exception:
             info = None
+    if info is None and online and not ext.endswith(IMAGE_EXT):
+        info = _ffprobe_info(path)
     if info:
         w, h, rate, frames = info
     else:
