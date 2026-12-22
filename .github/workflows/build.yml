@@ -84,11 +84,8 @@ jobs:
 
             Install it with ReaPack (see the README), or download `ReaAAF-windows-x64.zip`. You don't need Python.
 
-            What's new in 0.1.1:
-            - DaVinci Resolve reads the correct length of the audio clips in exported AAFs
-            - All the video tracks reach Resolve (before, only the first one did)
-            - Importing an AAF sets the project frame rate
-            - Export no longer stops on MXF video files it cannot read
+            What's new in 0.1.2:
+            - Import: AAFs rendered by DaVinci Resolve with MXF audio (Pro Tools preset) no longer play the two halves of stereo clips at double speed
 
             Not tested yet: opening exported AAFs in Pro Tools and Media Composer.
             Work on copies of your projects and report problems in the Issues.
