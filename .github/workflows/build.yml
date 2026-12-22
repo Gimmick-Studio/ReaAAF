@@ -80,12 +80,12 @@ jobs:
             dist-reapack/reaaaf.exe
           prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
           body: |
-            Prima versione **beta** di ReaAAF, import ed export AAF per REAPER.
+            First **beta** of ReaAAF, AAF import and export for REAPER.
 
-            Scarica `ReaAAF-windows-x64.zip` (non serve Python) e segui l'installazione nel README.
+            Install it with ReaPack (see the README), or download `ReaAAF-windows-x64.zip`. You don't need Python.
 
-            Ancora da verificare: questo pacchetto Windows in un REAPER reale, e lo scambio con DaVinci Resolve e Pro Tools.
-            Lavora su copie dei tuoi progetti e segnala i problemi nelle Issues.
+            Not tested yet: opening exported AAFs in Pro Tools, DaVinci Resolve and Media Composer.
+            Work on copies of your projects and report problems in the Issues.
 
   macos:
     runs-on: macos-latest

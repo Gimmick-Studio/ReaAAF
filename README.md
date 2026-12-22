@@ -1,195 +1,197 @@
 # ReaAAF
 
-**Import ed export AAF per REAPER, gratis e open source.**
+**English** · [Italiano](README.it.md)
 
-ReaAAF apre in REAPER gli AAF che arrivano dal montaggio (Premiere, DaVinci Resolve, Media Composer, Pro Tools) ed esporta i progetti REAPER in AAF.
+**AAF import and export for REAPER, free and open source.**
 
-> **Versione beta, per Windows a 64 bit.** Lavora su copie dei tuoi progetti e segnala i problemi nelle [Issues](https://github.com/Gimmick-Studio/ReaAAF/issues).
+ReaAAF opens AAF files from the picture edit (Premiere, DaVinci Resolve, Media Composer, Pro Tools) in REAPER, and exports REAPER projects to AAF.
+
+> **Beta, for 64-bit Windows.** Work on copies of your projects and report problems in the [Issues](https://github.com/Gimmick-Studio/ReaAAF/issues).
 
 | Import | Export |
 |:---:|:---:|
-| ![Finestra Import AAF](docs/import.png) | ![Finestra Export AAF](docs/export.png) |
+| ![Import AAF window](docs/import.png) | ![Export AAF window](docs/export.png) |
 
-**Indice:** [Installazione](#installazione) · [Uso rapido](#uso-rapido) · [Import](#import) · [Export](#export) · [Impostazioni per programma](#impostazioni-consigliate-per-programma) · [Limiti](#cosa-non-passa) · [Stato dei test](#stato-dei-test) · [Per sviluppatori](#per-sviluppatori)
+**Contents:** [Installation](#installation) · [Quick start](#quick-start) · [Import](#import) · [Export](#export) · [Settings per program](#suggested-settings-per-program) · [Limits](#what-doesnt-carry-over) · [Test status](#test-status) · [For developers](#for-developers)
 
-[![Offrimi un caffè su Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U3P12CW9Q2)
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U3P12CW9Q2)
 
-## Installazione
+## Installation
 
-### Con ReaPack (consigliata)
+### With ReaPack (recommended)
 
-Copia questo link:
+Copy this link:
 
 ```
 https://github.com/Gimmick-Studio/ReaAAF/raw/main/index.xml
 ```
 
-1. Se non ce l'hai, installa [ReaPack](https://reapack.com).
-2. In REAPER apri *Extensions › ReaPack › Import repositories…*, incolla il link e conferma.
-3. Apri *Extensions › ReaPack › Browse packages* e cerca **ReaAAF**.
-4. Tasto destro › *Install*, poi *Apply*.
-5. Riavvia REAPER.
+1. If you don't have it yet, install [ReaPack](https://reapack.com).
+2. In REAPER, open *Extensions › ReaPack › Import repositories…*, paste the link and confirm.
+3. Open *Extensions › ReaPack › Browse packages* and search for **ReaAAF**.
+4. Right-click › *Install*, then *Apply*.
+5. Restart REAPER.
 
-### A mano
+### By hand
 
-1. Scarica `ReaAAF-windows-x64.zip` dalla pagina [Releases](https://github.com/Gimmick-Studio/ReaAAF/releases).
-2. In REAPER apri *Options › Show REAPER resource path in explorer/finder* e poi chiudi REAPER.
-3. Copia il contenuto della cartella `UserPlugins` dello zip dentro la cartella `UserPlugins` di REAPER.
-4. Riapri REAPER.
+1. Download `ReaAAF-windows-x64.zip` from the [Releases](https://github.com/Gimmick-Studio/ReaAAF/releases) page.
+2. In REAPER, open *Options › Show REAPER resource path in explorer/finder*, then close REAPER.
+3. Copy the contents of the zip's `UserPlugins` folder into REAPER's `UserPlugins` folder.
+4. Open REAPER again.
 
-In entrambi i casi non serve installare Python.
+You don't need Python either way.
 
-## Uso rapido
+## Quick start
 
-| Vuoi… | Fai così |
+| You want to… | Do this |
 |---|---|
-| Aprire un AAF come nuovo progetto | *File › Apri progetto* e scegli il file `.aaf` |
-| Importare un AAF scegliendo le opzioni | *File › Import AAF…* |
-| Esportare il progetto in AAF | *File › Export project as AAF…* |
+| Open an AAF as a new project | *File › Open project* and pick the `.aaf` file |
+| Import an AAF and choose the options | *File › Import AAF…* |
+| Export the project to AAF | *File › Export project as AAF…* |
 
-Le due voci AAF sono anche nel menu *Extensions* e nella lista delle azioni (tasto `?`, cerca «ReaAAF»), dove puoi assegnare una scorciatoia.
+The two AAF commands are also in the *Extensions* menu and in the action list (press `?` and search for "ReaAAF"), where you can assign a shortcut.
 
-Dopo aver aperto un AAF come nuovo progetto, salvalo con *File › Salva progetto con nome…* in formato `.rpp`.
+After opening an AAF as a new project, save it as `.rpp` with *File › Save project as…*.
 
 ## Import
 
-### Opzioni della finestra
+### Window options
 
-| Opzione | Cosa fa |
+| Option | What it does |
 |---|---|
-| **Destination** | *New project* apre un progetto nuovo. *Current project* aggiunge tracce e marker a quello aperto, con un solo passaggio di annulla. |
-| **Position** | Solo per il progetto corrente: al timecode dell'AAF oppure al cursore. |
-| **Join L/R mono pairs into stereo tracks** | Unisce in una traccia stereo le coppie sinistra/destra. |
-| **Ignore the video tracks of the AAF** | Importa solo l'audio. Utile quando l'AAF contiene centinaia di clip della camera, che rallentano REAPER. |
-| **Import a video file** | Dopo OK scegli un video, per esempio il riferimento MP4 ricevuto a parte. Va su una traccia «Video» in cima, allineato all'inizio dell'AAF o al cursore. |
-| **Ignore the audio of that video file** | Tiene l'immagine e azzera l'audio di quel video. |
+| **Destination** | *New project* opens a new project. *Current project* adds tracks and markers to the open one, as a single undo step. |
+| **Position** | Current project only: at the AAF's timecode or at the edit cursor. |
+| **Join L/R mono pairs into stereo tracks** | Joins left/right pairs into one stereo track. |
+| **Ignore the video tracks of the AAF** | Imports audio only. Useful when the AAF holds hundreds of camera clips, which slow REAPER down. |
+| **Import a video file** | After OK you pick a video, such as an MP4 reference you received separately. It goes on a "Video" track at the top, aligned with the start of the AAF or with the cursor. |
+| **Ignore the audio of that video file** | Keeps the picture and silences that video's audio. |
 
-### Cosa viene importato
+### What gets imported
 
-| Elemento | In REAPER diventa |
+| Element | In REAPER it becomes |
 |---|---|
-| Clip | Item con posizione, durata e offset |
-| Fade e crossfade | Fade e crossfade, con la forma della curva se l'AAF la indica |
-| Clip gain | Volume dell'item; se è variabile, inviluppo di volume della take |
-| Pan delle clip | Pan o inviluppo di pan della take |
-| Volume e pan di traccia | Valori fissi o automazione |
-| Mute e solo di traccia | Mute e solo |
-| Fase invertita | Fase invertita |
-| Clip disabilitate | Item mutati |
-| Clip stereo e multicanale | Item stereo o multicanale; i canali in file mono separati vengono uniti in un solo WAV |
-| Marker | Marker con il loro colore; quelli con una durata diventano regioni |
-| Timecode e frame rate | Inizio e frame rate del progetto |
-| Tracce video | Tracce video in cima, collegate ai file originali |
-| Effetti renderizzati di Media Composer | L'audio già elaborato, se è presente nell'AAF |
+| Clips | Items with position, length and offset |
+| Fades and crossfades | Fades and crossfades, with the curve shape if the AAF gives it |
+| Clip gain | Item volume, or a take volume envelope if it changes over time |
+| Clip pan | Take pan or take pan envelope |
+| Track volume and pan | Fixed values or automation |
+| Track mute and solo | Mute and solo |
+| Inverted polarity | Inverted polarity |
+| Disabled clips | Muted items |
+| Stereo and multichannel clips | Stereo or multichannel items; channels stored in separate mono files are joined into one WAV |
+| Markers | Markers with their color; markers with a duration become regions |
+| Timecode and frame rate | Project start and frame rate |
+| Video tracks | Video tracks at the top, linked to the original files |
+| Media Composer rendered effects | The processed audio, if it is in the AAF |
 
-### Dove cerca i file audio
+### Where it looks for audio files
 
-| Tipo di media | Comportamento |
+| Media type | Behavior |
 |---|---|
-| **Embedded** | Estratto in WAV nella cartella `<nome AAF> Media` |
-| **Linked** | Cercato nel percorso scritto nell'AAF, poi per nome nella cartella dell'AAF e nelle sottocartelle |
-| **MXF di Avid** | Convertito in WAV (sperimentale) |
-| **Video incorporato nell'AAF** | Non importato |
+| **Embedded** | Extracted to WAV in the `<AAF name> Media` folder |
+| **Linked** | Searched at the path written in the AAF, then by name in the AAF's folder and its subfolders |
+| **Avid MXF** | Converted to WAV (experimental) |
+| **Video embedded in the AAF** | Not imported |
 
 ## Export
 
-### Opzioni della finestra
+### Window options
 
-| Opzione | Scelte | Quando serve |
+| Option | Choices | What it does |
 |---|---|---|
-| **Media** | *Link original WAV files* | L'AAF punta ai tuoi file. È il più veloce. |
-| | *Copy as mono WAV files* | Copia in `<nome AAF> Media` solo le parti usate, in mono e con il timecode BWF. |
-| | *Embed audio in the AAF* | Tutto l'audio dentro un unico file AAF. |
-| **Edit rate** | *Samples* | Posizioni precise al campione. |
-| | *Video frames* | Posizioni al fotogramma, come in Avid. |
-| **Stereo / multichannel** | *Split into mono tracks* | Ogni canale su una traccia mono. |
-| | *Multichannel clips* | Una sola clip stereo o multicanale. |
-| **Mix automation written** | *On tracks* | Automazione di traccia, lo standard AAF. |
-| | *On clips* | Volume e pan di traccia scritti nelle clip. |
-| **Handles** | Secondi | Audio in più prima e dopo ogni clip, quando i file vengono copiati, incorporati o renderizzati. |
-| **Render items AAF cannot describe** | Sì / No | Converte in WAV ciò che l'AAF non sa descrivere: MP3, FLAC, OGG, velocità modificata, reverse, loop, fase invertita. |
-| **Export volume / pan automation…** | Sì / No | Automazioni di volume e pan e inviluppi di clip gain. |
-| **Export markers, regions and take markers** | Sì / No | Marker, regioni e take marker. |
-| **Include muted items** | Sì / No | Li esporta come clip disabilitate invece di saltarli. |
-| **Only selected tracks** | Sì / No | Esporta solo le tracce selezionate. |
-| **Include video tracks** | Sì / No | Tracce video collegate ai file originali, non incorporate. |
-| **Also export the audio of video items** | Sì / No | Esporta anche l'audio dei file video. |
+| **Media** | *Link original WAV files* | The AAF points to your files. Fastest. |
+| | *Copy as mono WAV files* | Copies only the parts you use to `<AAF name> Media`, as mono files with BWF timecode. |
+| | *Embed audio in the AAF* | All the audio inside a single AAF file. |
+| **Edit rate** | *Samples* | Sample-accurate positions. |
+| | *Video frames* | Frame positions, as in Avid. |
+| **Stereo / multichannel** | *Split into mono tracks* | Each channel on its own mono track. |
+| | *Multichannel clips* | A single stereo or multichannel clip. |
+| **Mix automation written** | *On tracks* | Track automation, the AAF standard. |
+| | *On clips* | Track volume and pan written into the clips. |
+| **Handles** | Seconds | Extra audio before and after each clip, when files are copied, embedded or rendered. |
+| **Render items AAF cannot describe** | On / Off | Converts to WAV what AAF can't describe: MP3, FLAC, OGG, changed playrate, reverse, loops, inverted polarity. |
+| **Export volume / pan automation…** | On / Off | Volume and pan automation and clip gain envelopes. |
+| **Export markers, regions and take markers** | On / Off | Markers, regions and take markers. |
+| **Include muted items** | On / Off | Exports them as disabled clips instead of skipping them. |
+| **Only selected tracks** | On / Off | Exports the selected tracks only. |
+| **Include video tracks** | On / Off | Video tracks linked to the original files, not embedded. |
+| **Also export the audio of video items** | On / Off | Exports the audio of the video files too. |
 
-La finestra ricorda le ultime scelte. L'export parte da una copia temporanea del progetto: il tuo `.rpp` non viene toccato.
+The window remembers your last choices. The export works from a temporary copy of the project, so your `.rpp` is never touched.
 
-### Come viene tradotto il progetto
+### How the project is translated
 
-| In REAPER | Nell'AAF |
+| In REAPER | In the AAF |
 |---|---|
-| Traccia stereo (con *Split*) | Due tracce, `Nome.L` e `Nome.R` |
-| Traccia multicanale (con *Split*) | `Nome.1`, `Nome.2`, … |
-| Item sovrapposti oltre il crossfade | Tracce aggiuntive `Nome alt1`, `alt2`, … |
-| Item di larghezza diversa nella stessa traccia | Tracce aggiuntive, per esempio `Nome 2ch` |
-| Volume di traccia | Fader, inviluppo, mute e volume delle cartelle, combinati |
-| Pan di una traccia mono | Pan della traccia AAF, sommato a quello della take |
-| Bilanciamento di una traccia stereo | Differenza di livello tra i due canali |
-| Fade lineare | Linear |
-| Fade veloce all'inizio / alla fine | Log / Power |
-| Fade a S | BSpline |
-| Lane fisse (REAPER 7) | Solo la lane che suona |
-| Traccia con item video | Traccia video collegata al file originale |
+| Stereo track (with *Split*) | Two tracks, `Name.L` and `Name.R` |
+| Multichannel track (with *Split*) | `Name.1`, `Name.2`, … |
+| Items overlapping by more than a crossfade | Extra tracks `Name alt1`, `alt2`, … |
+| Items with different channel counts on one track | Extra tracks, for example `Name 2ch` |
+| Track volume | Fader, envelope, mute and folder volume, combined |
+| Pan of a mono track | Pan of the AAF track, added to the take pan |
+| Balance of a stereo track | Level difference between the two channels |
+| Linear fade | Linear |
+| Fade with a fast start / fast end | Log / Power |
+| S-shaped fade | BSpline |
+| Fixed lanes (REAPER 7) | Only the lane that plays |
+| Track with video items | Video track linked to the original file |
 
-Le curve dei fade sono un'approssimazione, perché ogni programma le disegna a modo suo.
+Fade curves are approximate, because each program draws them its own way.
 
-## Impostazioni consigliate per programma
+## Suggested settings per program
 
-| Destinazione | Media | Edit rate | Stereo | Automazione |
+| Destination | Media | Edit rate | Stereo | Automation |
 |---|---|---|---|---|
 | **Pro Tools** | Copy as mono WAV | Samples | Split | On clips |
 | **Media Composer** | Embed | Video frames | Split | On clips |
-| **DaVinci Resolve / Fairlight** | Link o Copy as mono WAV | Samples | Multichannel clips | On tracks |
+| **DaVinci Resolve / Fairlight** | Link or Copy as mono WAV | Samples | Multichannel clips | On tracks |
 | **Premiere / Audition** | Link | Samples | Multichannel clips | On tracks |
 
-Sono punti di partenza ricavati dalla documentazione dei formati, non ancora verificati in ognuno di questi programmi.
+These are starting points taken from format documentation. They have not been checked in each of these programs yet.
 
-## Cosa non passa
+## What doesn't carry over
 
-L'AAF non ha un modo standard per descrivere questi elementi:
+AAF has no standard way to describe these:
 
-| Elemento | Note |
+| Element | Notes |
 |---|---|
-| FX, EQ, plug-in e loro automazioni | Fai il render dell'item o della traccia prima di esportare |
-| Send e routing | Dei bus restano solo volume e mute delle cartelle |
-| Pan di tracce con più di 2 canali | Non esportato |
-| Colori delle tracce | Non esportati |
-| MIDI | Non esportato |
+| FX, EQ, plug-ins and their automation | Render the item or track before exporting |
+| Sends and routing | For buses, only folder volume and mute are kept |
+| Pan of tracks with more than 2 channels | Not exported |
+| Track colors | Not exported |
+| MIDI | Not exported |
 
-## Stato dei test
+## Test status
 
-| Prova | Stato |
+| Test | Status |
 |---|---|
-| Import in REAPER di un AAF di Premiere | Provato |
-| Export da REAPER e confronto con l'AAF di partenza | Provato |
-| Export e import automatici a ogni build | Attivi |
-| Installazione da ReaPack su Windows | Provato |
-| AAF esportati aperti in Pro Tools, Resolve e Media Composer | Da verificare |
-| macOS | Non ancora disponibile |
+| Importing a Premiere AAF into REAPER | Tested |
+| Exporting from REAPER and comparing with the original AAF | Tested |
+| Automatic export and import on every build | Running |
+| Installing from ReaPack on Windows | Tested |
+| Opening exported AAFs in Pro Tools, Resolve and Media Composer | Not tested yet |
+| macOS | Not available yet |
 
-La lista completa dei controlli è in [TESTING.md](TESTING.md). Se provi ReaAAF con uno di questi programmi, scrivi com'è andata nelle [Issues](https://github.com/Gimmick-Studio/ReaAAF/issues).
+The full checklist is in [TESTING.md](TESTING.md) (in Italian). If you try ReaAAF with one of these programs, tell me how it went in the [Issues](https://github.com/Gimmick-Studio/ReaAAF/issues).
 
-## Per sviluppatori
+## For developers
 
 <details>
-<summary>Riga di comando</summary>
+<summary>Command line</summary>
 
-Il convertitore funziona anche senza REAPER:
+The converter also works without REAPER:
 
 ```
-reaaaf export progetto.rpp uscita.aaf --media mono --fps 25 --handles 2
-reaaaf import file.aaf progetto.rpp
-reaaaf import file.aaf - --place-at 10      # stampa l'RPP con l'AAF spostato a 10 s
+reaaaf export project.rpp output.aaf --media mono --fps 25 --handles 2
+reaaaf import file.aaf project.rpp
+reaaaf import file.aaf - --place-at 10      # prints the RPP with the AAF moved to 10 s
 ```
 
-Tutte le opzioni: `reaaaf export -h` e `reaaaf import -h`.
+All the options: `reaaaf export -h` and `reaaaf import -h`.
 </details>
 
 <details>
-<summary>Compilare</summary>
+<summary>Building</summary>
 
 ```
 cmake -S extension -B build -DREAPER_SDK=<reaper-sdk>/sdk -DWDL_ROOT=<WDL>
@@ -198,13 +200,13 @@ pip install -r tool/requirements.txt pyinstaller
 pyinstaller --onedir --name reaaaf --paths tool --collect-submodules aaf2 tool/reaaaf_main.py
 ```
 
-Il workflow `build.yml` lo fa da solo a ogni push. Il workflow `screenshots.yml`, da avviare a mano, rifà le immagini di questa pagina.
+The `build.yml` workflow does this on every push. The `screenshots.yml` workflow, started by hand, remakes the images on this page.
 </details>
 
-## Sostieni il progetto
+## Support the project
 
-ReaAAF è gratuito. Se ti fa risparmiare tempo, puoi [offrirmi un caffè su Ko-fi](https://ko-fi.com/U3P12CW9Q2).
+ReaAAF is free. If it saves you time, you can [buy me a coffee on Ko-fi](https://ko-fi.com/U3P12CW9Q2).
 
-## Licenza
+## License
 
-[MIT](LICENSE). ReaAAF usa [pyaaf2](https://github.com/markreidvfx/pyaaf2) (MIT), numpy (BSD), REAPER SDK e WDL (Cockos).
+[MIT](LICENSE). ReaAAF uses [pyaaf2](https://github.com/markreidvfx/pyaaf2) (MIT), numpy (BSD), the REAPER SDK and WDL (Cockos).
