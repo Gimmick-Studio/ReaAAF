@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<index version="1" name="ReaAAF">
+  <category name="Extensions">
+    <reapack name="ReaAAF" type="extension" desc="ReaAAF: import ed export AAF (beta)">
+      <metadata>
+        <description><![CDATA[Import ed export AAF per REAPER, gratis e open source. Versione beta: lavora su copie dei tuoi progetti.]]></description>
+        <link rel="website">https://github.com/Gimmick-Studio/ReaAAF</link>
+      </metadata>
+      <version name="0.1.0" author="Gimmick Studio" time="2026-12-22T12:00:00Z">
+        <changelog><![CDATA[Prima versione (beta).]]></changelog>
+        <source platform="win64" file="reaper_reaaaf-x64.dll">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.0-beta/reaper_reaaaf-x64.dll</source>
+        <source platform="win64" file="reaaaf/reaaaf.exe">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.0-beta/reaaaf.exe</source>
+      </version>
+    </reapack>
+  </category>
+</index>

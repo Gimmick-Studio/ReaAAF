@@ -9,6 +9,13 @@ Il lavoro sull'AAF lo fa [pyaaf2](https://github.com/markreidvfx/pyaaf2), una li
 
 ## Installazione (Windows)
 
+### Con ReaPack (consigliata)
+Serve [ReaPack](https://reapack.com).
+1. In REAPER: *Extensions › ReaPack › Import repositories…*
+2. Incolla `https://github.com/Gimmick-Studio/ReaAAF/raw/main/index.xml` e conferma.
+3. *Extensions › ReaPack › Browse packages*, cerca **ReaAAF**, tasto destro › *Install*, poi *Apply*.
+4. Riavvia REAPER.
+
 ### Pacchetto completo (non serve Python)
 1. Scarica `ReaAAF-windows-x64.zip` dagli *Artifacts* o dalle *Releases* della build GitHub Actions.
 2. In REAPER: *Options › Show REAPER resource path in explorer/finder*.
