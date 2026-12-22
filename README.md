@@ -2,8 +2,6 @@
 
 **Import ed export AAF per REAPER, gratis e open source.**
 
-[![Offrimi un caffè su Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U3P12CW9Q2)
-
 ReaAAF apre in REAPER gli AAF che arrivano dal montaggio (Premiere, DaVinci Resolve, Media Composer, Pro Tools) ed esporta i progetti REAPER in AAF.
 
 > **Versione beta, per Windows a 64 bit.** Lavora su copie dei tuoi progetti e segnala i problemi nelle [Issues](https://github.com/Gimmick-Studio/ReaAAF/issues).
@@ -13,6 +11,8 @@ ReaAAF apre in REAPER gli AAF che arrivano dal montaggio (Premiere, DaVinci Reso
 | ![Finestra Import AAF](docs/import.png) | ![Finestra Export AAF](docs/export.png) |
 
 **Indice:** [Installazione](#installazione) · [Uso rapido](#uso-rapido) · [Import](#import) · [Export](#export) · [Impostazioni per programma](#impostazioni-consigliate-per-programma) · [Limiti](#cosa-non-passa) · [Stato dei test](#stato-dei-test) · [Per sviluppatori](#per-sviluppatori)
+
+[![Offrimi un caffè su Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/U3P12CW9Q2)
 
 ## Installazione
 
