@@ -166,7 +166,7 @@ L'AAF non ha un modo standard per descrivere questi elementi:
 | Import in REAPER di un AAF di Premiere | Provato |
 | Export da REAPER e confronto con l'AAF di partenza | Provato |
 | Export e import automatici a ogni build | Attivi |
-| Installazione da ReaPack | Da verificare |
+| Installazione da ReaPack su Windows | Provato |
 | AAF esportati aperti in Pro Tools, Resolve e Media Composer | Da verificare |
 | macOS | Non ancora disponibile |
 
