@@ -374,6 +374,7 @@ class Exporter(object):
         self.used = {}     # path -> set(channels)
         self.ranges = {}   # path -> [start_s, end_s] used (without handles)
         self.trim = {}     # path -> first frame kept in the copied/embedded media
+        self._tape = None
         self._wav = {}
         self._written = set()
 
@@ -394,6 +395,35 @@ class Exporter(object):
         return int(round(seconds * self.edit_rate))
 
     # ---------- media ----------
+    def tape_clip(self, f, start, length):
+        """Reference from a source mob to a 'tape' carrying the timecode, as Premiere and Avid write it.
+        Resolve takes the frame rate of audio clips from here: without it, it reads samples as frames
+        and the Pro Tools / individual clips render becomes hundreds of hours long."""
+        if self._tape is None:
+            fps = int(round(float(self.fps_rational)))
+            day = fps * 3600 * 24
+            tape = f.create.SourceMob("REAPER")
+            f.content.mobs.append(tape)
+            tape.descriptor = f.create.TapeDescriptor()
+            slot = tape.create_timeline_slot(edit_rate=self.fps_rational, slot_id=1)
+            seq = f.create.Sequence(media_kind="sound")
+            seq.components.append(f.create.Filler("sound", day * 2))
+            seq.length = day * 2
+            slot.segment = seq
+            slot.name = "A1"
+            slot["PhysicalTrackNumber"].value = 1
+            tslot = tape.create_timeline_slot(edit_rate=self.fps_rational, slot_id=2)
+            tc = f.create.Timecode(fps, drop=self.drop, length=day)
+            tc.start = 0
+            tslot.segment = tc
+            tslot.name = "TC1"
+            tslot["PhysicalTrackNumber"].value = 1
+            self._tape = tape
+        clip = self._tape.create_source_clip(slot_id=1, start=0, length=1, media_kind="sound")
+        clip.start = int(start)  # samples since midnight (BWF time reference)
+        clip.length = int(length)
+        return clip
+
     def master_for(self, f, path):
         if path in self.media:
             return self.media[path]
@@ -412,12 +442,12 @@ class Exporter(object):
             last = min(info.frames, int((b + h) * info.rate) + 1)
             count = max(1, last - first)
         self.trim[path] = first
-        length_units = int(round(Fraction(count, info.rate) * self.edit_rate))
 
         def add_master_slot(ch, smob, sslot_id, slen):
-            mslot = mmob.create_timeline_slot(edit_rate=self.edit_rate, slot_id=ch)
+            mslot = mmob.create_timeline_slot(edit_rate=info.rate, slot_id=ch)
             clip = smob.create_source_clip(slot_id=sslot_id, start=0, length=slen, media_kind="sound")
-            clip.length = length_units
+            clip.start = 0
+            clip.length = slen
             mslot.segment = clip
             mslot["PhysicalTrackNumber"].value = ch
 
@@ -462,7 +492,7 @@ class Exporter(object):
                 desc["QuantizationBits"].value = bits
                 desc["AudioSamplingRate"].value = info.rate
                 desc.length = count
-                sslot.segment.length = count
+                sslot.segment = self.tape_clip(f, info.time_reference + first, count)
                 add_master_slot(ch, smob, 1, count)
         entry = (mmob, info)
         self.media[path] = entry
@@ -480,7 +510,7 @@ class Exporter(object):
         smob.descriptor = desc
         for ch in range(1, nch + 1):
             slot = smob.create_empty_slot(edit_rate=info.rate, media_kind="sound", slot_id=ch)
-            slot.segment.length = info.frames
+            slot.segment = self.tape_clip(f, info.time_reference, info.frames)
             slot["PhysicalTrackNumber"].value = ch
         return smob
 
@@ -855,14 +885,10 @@ class Exporter(object):
                 vmobs = {}
                 rates = set()
                 fr = self.fps_rational
-                vnum = 0
-                for t in info["tracks"]:
-                    if not t.videos:
-                        continue
-                    vnum += 1
-                    vslot = comp.create_timeline_slot(edit_rate=fr)
-                    vslot.name = t.name if t.name else "V%d" % vnum
-                    vslot["PhysicalTrackNumber"].value = vnum
+                layers = []
+                # bottom layer (V1) first: in REAPER the upper tracks are in front
+                vtracks = [t for t in reversed(info["tracks"]) if t.videos]
+                for t in vtracks:
                     vseq = f.create.Sequence(media_kind="picture")
                     cur = 0
                     for vpos, vlen, voff, vpath in sorted(t.videos):
@@ -893,8 +919,21 @@ class Exporter(object):
                         vseq.components.append(f.create.Filler("picture", total_v - cur))
                         cur = total_v
                     vseq.length = cur
-                    vslot.segment = vseq
+                    layers.append(vseq)
                     nvideo += 1
+                if layers:
+                    vslot = comp.create_timeline_slot(edit_rate=fr)
+                    vslot["PhysicalTrackNumber"].value = 1
+                    if len(layers) == 1:
+                        vslot.name = vtracks[0].name or "V1"
+                        vslot.segment = layers[0]
+                    else:
+                        # one picture slot holding all the layers, like Premiere: Resolve ignores further slots
+                        ns = f.create.NestedScope(media_kind="picture")
+                        ns.length = max(q.length for q in layers)
+                        ns["Slots"].extend(layers)
+                        vslot.name = "Video"
+                        vslot.segment = ns
                 # a 50p camera clip in a 25 fps project is normal, 25 fps video in a 30 fps project is a mistake
                 if rates and not any(abs(float(r) / float(fr) - k) < 0.0005 for r in rates for k in (1, 2, 4)):
                     self.log("WARN frame rate: the project is at %.3f fps, the video files at %s fps"
