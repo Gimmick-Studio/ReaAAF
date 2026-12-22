@@ -89,7 +89,6 @@ jobs:
             - All the video tracks reach Resolve (before, only the first one did)
             - Importing an AAF sets the project frame rate
             - Export no longer stops on MXF video files it cannot read
-            - The import and export items come back in the menu after ReaTools rebuilds it
 
             Not tested yet: opening exported AAFs in Pro Tools and Media Composer.
             Work on copies of your projects and report problems in the Issues.
