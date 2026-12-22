@@ -54,7 +54,16 @@ jobs:
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
-        with: { files: ReaAAF-windows-x64.zip }
+        with:
+          files: ReaAAF-windows-x64.zip
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body: |
+            Prima versione **beta** di ReaAAF, import ed export AAF per REAPER.
+
+            Scarica `ReaAAF-windows-x64.zip` (non serve Python) e segui l'installazione nel README.
+
+            Ancora da verificare: questo pacchetto Windows in un REAPER reale, e lo scambio con DaVinci Resolve e Pro Tools.
+            Lavora su copie dei tuoi progetti e segnala i problemi nelle Issues.
 
   macos:
     runs-on: macos-latest
