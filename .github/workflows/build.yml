@@ -48,6 +48,15 @@ jobs:
           dist/reaaaf/reaaaf.exe import out_embed.aaf roundtrip.rpp
           grep -c "<ITEM" roundtrip.rpp
 
+      - name: Build single-file converter (for ReaPack)
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --onefile --name reaaaf --distpath dist-reapack --workpath build-onefile --paths tool --collect-submodules aaf2 --exclude-module tkinter tool/reaaaf_main.py
+          dist-reapack/reaaaf.exe export tests/test.rpp out_one.aaf --media embed
+          dist-reapack/reaaaf.exe import out_one.aaf roundtrip_one.rpp
+          grep -c "<ITEM" roundtrip_one.rpp
+          cp build/Release/reaper_reaaaf-x64.dll dist-reapack/
+
       - name: Package
         shell: pwsh
         run: |
@@ -65,7 +74,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
-          files: ReaAAF-windows-x64.zip
+          files: |
+            ReaAAF-windows-x64.zip
+            dist-reapack/reaper_reaaaf-x64.dll
+            dist-reapack/reaaaf.exe
           prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
           body: |
             Prima versione **beta** di ReaAAF, import ed export AAF per REAPER.
