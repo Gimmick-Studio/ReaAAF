@@ -1,0 +1,21 @@
+name: screenshots
+# A mano: rifà le immagini delle finestre usate nel README, con la DLL dell'ultima release.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - shell: bash
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release download v0.1.0-beta -p reaper_reaaaf-x64.dll
+          pip install pillow
+          python -u tests/screenshots.py reaper_reaaaf-x64.dll shots
+      - uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: shots }
