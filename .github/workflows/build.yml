@@ -84,8 +84,11 @@ jobs:
 
             Install it with ReaPack (see the README), or download `ReaAAF-windows-x64.zip`. You don't need Python.
 
-            What's new in 0.1.2:
-            - Import: AAFs rendered by DaVinci Resolve with MXF audio (Pro Tools preset) no longer play the two halves of stereo clips at double speed
+            What's new in 0.1.3:
+            - Import from Media Composer: keyframed clip volume, markers with a duration and clips with compressed audio are no longer lost
+            - Import from Media Composer: clips with a frame rate different from the project start at the right point
+            - Import from DaVinci Resolve: marker names are kept
+            - Import from Premiere: a fixed clip gain becomes the item volume instead of an envelope
 
             Not tested yet: opening exported AAFs in Pro Tools and Media Composer.
             Work on copies of your projects and report problems in the Issues.

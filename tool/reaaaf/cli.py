@@ -4,7 +4,7 @@ import io
 import os
 import sys
 
-VERSION = "0.1.2"
+VERSION = "0.1.3"
 
 
 def main(argv=None):
