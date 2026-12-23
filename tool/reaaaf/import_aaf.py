@@ -444,8 +444,11 @@ class Importer(object):
         except Exception:
             return None
         srate = edit_rate(slot)
-        if isinstance(mob, MOBS.SourceMob) and isinstance(mob.descriptor, (E.FileDescriptor, E.MultipleDescriptor)) \
-                and not isinstance(mob.descriptor, E.TapeDescriptor):
+        desc = mob.descriptor if isinstance(mob, MOBS.SourceMob) else None
+        # descriptor classes unknown to pyaaf2 (compressed audio in Media Composer) are plain AAFObjects
+        unknown = type(desc).__name__ == "AAFObject" and "Locator" in desc.keys()
+        if desc is not None and (unknown or isinstance(desc, (E.FileDescriptor, E.MultipleDescriptor))) \
+                and not isinstance(desc, E.TapeDescriptor):
             sound_slots = [s for s in mob.slots if (s.segment.media_kind or "").lower() == "sound"]
             try:
                 ch = int(slot["PhysicalTrackNumber"].value or 0)
@@ -499,6 +502,11 @@ class Importer(object):
                 if r is not None:
                     return r
         return None
+
+    @staticmethod
+    def speed_ratio(og):
+        pts, _ = param_points(og, lambda pn: "speedratio" in pn.lower())
+        return pts[0][1] if pts else None
 
     # ---------- composition walking ----------
     def walk(self, seg, pos, rate, out, gain=1.0, env=None):
@@ -559,9 +567,17 @@ class Importer(object):
                 pts, const = param_points(seg, _is_amp)
                 if pts and const:
                     g = gain * pts[0][1]
+                elif pts and max(v for _, v in pts) - min(v for _, v in pts) < 1e-6:
+                    g = gain * pts[0][1]  # Premiere writes a fixed clip gain as a flat curve
                 elif pts and env is None:
                     en = (Fraction(pos) / rate, Fraction(seg.length) / rate, [(Fraction(fr), v * gain) for fr, v in pts])
                     g = 1.0
+                # Media Composer: keyframed clip volume, on top of the clip gain
+                kpts, kconst = param_points(seg, lambda pn: "avidcontrolclipratio" in pn.lower())
+                if kpts and max(v for _, v in kpts) - min(v for _, v in kpts) < 1e-6:
+                    g *= kpts[0][1]
+                elif kpts and en is None:
+                    en = (Fraction(pos) / rate, Fraction(seg.length) / rate, [(Fraction(fr), v) for fr, v in kpts])
             elif is_pan_op(op):
                 # clip pan (Pro Tools style): becomes take pan / take pan envelope
                 pts, const = param_points(seg, _is_pan)
@@ -584,6 +600,21 @@ class Importer(object):
                     self.walk(rnd, pos, rate, out, g, en)
                     return
                 if len(seg.segments):
+                    src = seg.segments[0]
+                    num = tagged(src, "ComponentAttributeList", "_MIXMATCH_RATE_NUM")
+                    if num:
+                        # Avid: a clip with its own frame rate; what is inside counts in that rate
+                        inner = Fraction(int(num), int(tagged(src, "ComponentAttributeList", "_MIXMATCH_RATE_DENOM") or 1))
+                        before = len(out)
+                        self.walk(src, Fraction(pos) * inner / rate, inner, out, g, en)
+                        end = Fraction(pos + seg.length) / rate
+                        for e in out[before:]:
+                            e.length = max(Fraction(0), min(e.length, end - e.pos))
+                        out[before:] = [e for e in out[before:] if e.length > 0]
+                        ratio = self.speed_ratio(seg)
+                        if ratio and abs(ratio - float(rate / inner)) > 0.002:
+                            self.log("WARN speed change of '%s' ignored" % op.name)
+                        return
                     self.log("WARN effect '%s' ignored" % (op.name if op else "?"))
             if len(seg.segments):
                 self.walk(seg.segments[0], pos, rate, out, g, en)
@@ -772,7 +803,8 @@ class Importer(object):
             self.edit_srate = None
             for s in comp.slots:
                 kind = (s.segment.media_kind or "").lower() if s.segment is not None else ""
-                if isinstance(s, aaf2.mobslots.EventMobSlot) or kind in ("descriptivemetadata",):
+                if isinstance(s, aaf2.mobslots.EventMobSlot) or \
+                        kind.replace(" ", "").endswith("descriptivemetadata"):
                     try:
                         r = edit_rate(s)
                         seg = s.segment
@@ -781,6 +813,10 @@ class Importer(object):
                             try:
                                 pos = Fraction(int(m["Position"].value)) / r
                                 txt = m["Comment"].value if "Comment" in m.keys() else ""
+                                if "CommentMarkerUser" in m.keys():  # Resolve writes the marker name here
+                                    mname = m["CommentMarkerUser"].value or ""
+                                    if mname and mname not in txt:
+                                        txt = "%s: %s" % (mname, txt) if txt else mname
                                 color = 0
                                 if "CommentMarkerColor" in m.keys() and m["CommentMarkerColor"].value:
                                     cv = m["CommentMarkerColor"].value
