@@ -18,6 +18,11 @@ Export no longer stops on MXF video files it cannot read.]]></changelog>
         <source platform="win64" file="reaper_reaaaf-x64.dll">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.1-beta/reaper_reaaaf-x64.dll</source>
         <source platform="win64" file="reaaaf/reaaaf.exe">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.1-beta/reaaaf.exe</source>
       </version>
+      <version name="0.1.2" author="Gimmick Studio" time="2026-12-22T14:50:00Z">
+        <changelog><![CDATA[Import: AAFs rendered by DaVinci Resolve with MXF audio no longer play the two halves of stereo clips at double speed.]]></changelog>
+        <source platform="win64" file="reaper_reaaaf-x64.dll">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.2-beta/reaper_reaaaf-x64.dll</source>
+        <source platform="win64" file="reaaaf/reaaaf.exe">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.2-beta/reaaaf.exe</source>
+      </version>
     </reapack>
   </category>
 </index>
