@@ -23,6 +23,13 @@ Export no longer stops on MXF video files it cannot read.]]></changelog>
         <source platform="win64" file="reaper_reaaaf-x64.dll">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.2-beta/reaper_reaaaf-x64.dll</source>
         <source platform="win64" file="reaaaf/reaaaf.exe">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.2-beta/reaaaf.exe</source>
       </version>
+      <version name="0.1.3" author="Gimmick Studio" time="2026-12-23T21:08:27Z">
+        <changelog><![CDATA[Media Composer: keyframed clip volume, markers with a duration, compressed audio and mixed frame rates.
+DaVinci Resolve: marker names are kept.
+Premiere: a fixed clip gain becomes the item volume.]]></changelog>
+        <source platform="win64" file="reaper_reaaaf-x64.dll">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.3-beta/reaper_reaaaf-x64.dll</source>
+        <source platform="win64" file="reaaaf/reaaaf.exe">https://github.com/Gimmick-Studio/ReaAAF/releases/download/v0.1.3-beta/reaaaf.exe</source>
+      </version>
     </reapack>
   </category>
 </index>
